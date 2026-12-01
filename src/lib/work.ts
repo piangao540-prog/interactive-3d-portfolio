@@ -13,6 +13,17 @@ export type WorkFrontmatter = {
     order?: number;
 };
 
+export type WorkMeta = {
+    slug: string;
+    title: string;
+    summary: string;
+    year: number;
+    role: string;
+    stack: string[];
+    cover: string;
+    order?: number;
+};
+
 const WORK_DIR = path.join(process.cwd(), "src", "content", "work")
 
 export async function getWorkSlugs():Promise<string[]> {
@@ -39,7 +50,7 @@ export async function getAllWorks() {
         slugs.map(async (slug) => {
             const raw = await readFile(path.join(WORK_DIR, `${slug}.mdx`), "utf8");
             const { data } = matter(raw);
-            return { slug, ...data as WorkFrontmatter };
+            return { slug, ...(data as Omit<WorkMeta, "slug">) };
         })
     );
     return works.sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
