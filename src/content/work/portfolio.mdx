@@ -1,12 +1,35 @@
 ---
-title: 个人作品集网站
-summary: Next.js + MDX 驱动的作品集，包含作品列表、3D导航节点、MDX详情页。
-year: "2026"
-role: "前端 / 3D 交互"
-stack: ["Next16", "MDX", "TypeScript", "Tailwind"]
+title: "3D 交互式作品集"
+summary: "用 Next.js 和 React Three Fiber 做的作品集，支持 3D 节点导航、URL 状态同步和按设备性能分级渲染。"
+year: 2026
+role: "独立开发"
+stack: ["Next.js 16", "TypeScript", "React Three Fiber", "Zustand", "MDX", "Tailwind"]
 cover: "/covers/portfolio.jpg"
 order: 2
 ---
 
-## 项目介绍
-本作品集使用 Next App Router 构建，所有作品内容由 MDX 文件管理。
+## 背景
+
+传统作品集是静态列表，我想验证「能否用 3D 场景承载作品导航」，同时不牺牲首屏性能和可访问性。整个项目也是我对 Next.js App Router、R3F 和性能分层的实践。
+
+## 我做了什么
+
+- 用 Next.js App Router + MDX 管理作品内容，`generateStaticParams` 在构建时生成详情页，部署后运行时不需要读文件
+- 用 R3F 搭建展台和作品卡片节点，CameraControls 处理相机平滑过渡，Zustand 同步选中态
+- 把选中作品写入 `?project=slug`，支持刷新恢复和链接分享
+- 做高 / 中 / 低三档性能分层：按 WebGL 能力和设备内存调整 dpr、几何分段和接触阴影
+- 无 WebGL 或低端设备降级为静态作品列表，不加载 three.js
+
+## 技术难点
+
+**drei 的 `<Html>` 在 React 19 下标签丢失**：它内部会创建独立的 React root，在 StrictMode 或热更新时被同步卸载，导致标签渲染为空。最终改成 Canvas 外的 DOM 层，每帧用 `Vector3.project(camera)` 把 3D 坐标投影成屏幕坐标，既避开了 root 竞态，也让标签直接受 Tailwind 控制。
+
+**three.js 首屏体积**：three + R3F + drei 压缩后约 249KB gzip。用 `next/dynamic` 按需加载场景，无 WebGL 时不请求该 chunk，并给低端设备提供静态降级页。
+
+**布局与 3D 尺寸互相干扰**：Canvas 所在的 flex 项默认 `min-width: auto`，内容会把左栏挤窄；加上 `min-w-0` 和 `overflow-hidden` 后，3D 只在右侧区域内渲染，不会盖住文案。
+
+## 结果与复盘
+
+- 构建产出 11 个静态页面，首页和三个作品详情页全部预渲染
+- 降级路径首屏减少约 249KB JS
+- 如果重做，会把 3D 场景进一步拆成独立 package，并补上自动化性能测试

@@ -1,0 +1,35 @@
+---
+title: "Vue3 全栈博客"
+summary: "基于 Vue3 + Express + MySQL 的个人博客，支持 Markdown 编辑、评论收藏和后台管理。"
+year: 2026
+role: "独立开发（前端 + 后端）"
+stack: ["Vue 3", "TypeScript", "Pinia", "Element Plus", "Express", "MySQL"]
+cover: "/covers/vue3-blog.jpg"
+order: 3
+---
+
+## 背景
+
+想有一个完全可控的写作和发布环境：不依赖第三方博客平台，文章、评论、用户和后台都在自己的数据库里。线上地址：[piangao-blog.icu](https://www.piangao-blog.icu/)。
+
+## 我做了什么
+
+- 前端用 Vue3 + TypeScript + Pinia + Element Plus，Vite 构建；后端用 Express 提供 REST API，MySQL 存文章、用户、评论和收藏
+- 实现 JWT 登录鉴权、bcrypt 密码哈希，写操作按角色区分权限
+- 集成 Markdown 编辑器、代码高亮和 DOMPurify 清洗，避免文章内容带来 XSS
+- 做了文章和面试题两套内容类型，支持搜索、筛选、归档、收藏和后台管理
+- 前端部署 Vercel，API 走 Vercel Serverless，线上数据库使用 TiDB Cloud
+
+## 技术难点
+
+**前后端分离下的鉴权**：JWT 放在请求头里，前端用 Pinia 管理登录态，路由守卫拦截后台页面；后端对写接口统一校验 token 和角色，避免只靠前端隐藏入口。
+
+**部署形态适配**：本地是 `server/index.js` 起一个独立的 Express 服务，Vercel 上则要改写成 Serverless 入口 `api/index.js`。两套入口共用同一套路由和数据库逻辑，需要把「启动服务」和「处理请求」拆开。
+
+**富文本安全**：Markdown 渲染后统一过 DOMPurify，限制可用的标签和属性，防止脚本注入。
+
+## 结果与复盘
+
+- 线上可访问：[https://www.piangao-blog.icu/](https://www.piangao-blog.icu/)
+- 支持文章、面试题、归档、搜索、评论、收藏、后台和暗色模式
+- 如果重做，会把 API 层抽成独立服务并补上接口测试，而不是和前端放在同一个仓库里靠目录区分
