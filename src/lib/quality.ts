@@ -22,11 +22,11 @@ export type QualityConfig = {
     dpr: [number, number];
     antialias: boolean;
     segments: number;
-    shadows: boolean;
+    contactShadows: boolean;
 };
 
 export const qualityConfig: Record<Exclude<Quality, "none">, QualityConfig> = {
-    high: { dpr: [1, 2], antialias: true, segments: 64, shadows: true },
-    mid: { dpr: [1, 1.5], antialias: true, segments: 32, shadows: false },
-    low: { dpr: [1, 1], antialias: false, segments: 16, shadows: false },
+    high: { dpr: [1, 2], antialias: true, segments: 64, contactShadows: true },
+    mid: { dpr: [1, 1.5], antialias: true, segments: 32, contactShadows: true },
+    low: { dpr: [1, 1], antialias: false, segments: 16, contactShadows: false },
 };

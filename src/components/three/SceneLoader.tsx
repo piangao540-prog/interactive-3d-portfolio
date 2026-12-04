@@ -1,29 +1,49 @@
 "use client";
+
 import dynamic from "next/dynamic";
-import Link from "next/link";
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { getQuality, type Quality } from "@/lib/quality";
 import type { WorkMeta } from "@/lib/work";
 
 const Scene = dynamic(() => import("./Scene"), { ssr: false });
-const subscribe = () => () => { };
 
-export function SceneLoader({ works }: { works: WorkMeta[] }) {
-    const quality = useSyncExternalStore(subscribe, getQuality, () => "mid" as Quality);
-    if (quality === "none") return <StaticWorkList works={works} />;
-    return <Scene works={works} quality={quality} />;
-}
+const subscribe = () => () => {};
+const getServerQuality = () => null;
 
-function StaticWorkList({ works }: { works: WorkMeta[] }) {
-    return (
-        <main className="mx-auto grid max-w-3xl gap-4 p-8">
-            {works.map((w) => (
-                <Link key={w.slug} href={`/work/${w.slug}`}
-                    className="rounded-xl border p-6 transition hover:shadow-md">
-                    <h2 className="text-xl font-semibold">{w.title}</h2>
-                    <p className="mt-1 text-sm text-neutral-600">{w.summary}</p>
-                </Link>
-            ))}
-        </main>
-    );
+/**
+ * 只在客户端探测 WebGL 能力并加载 3D。
+ * 服务端和首次 hydration 都返回 null，静态内容不受影响。
+ */
+export function SceneLoader({
+  works,
+  onReady,
+}: {
+  works: WorkMeta[];
+  onReady?: () => void;
+}) {
+  const quality = useSyncExternalStore<Quality | null>(
+    subscribe,
+    getQuality,
+    getServerQuality,
+  );
+  const [ready, setReady] = useState(false);
+
+  if (quality === null || quality === "none") return null;
+
+  return (
+    <div
+      className={`absolute inset-0 transition-opacity duration-700 ease-out motion-reduce:transition-none ${
+        ready ? "visible opacity-100" : "invisible opacity-0"
+      }`}
+    >
+      <Scene
+        works={works}
+        quality={quality}
+        onReady={() => {
+          setReady(true);
+          onReady?.();
+        }}
+      />
+    </div>
+  );
 }
