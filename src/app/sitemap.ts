@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next"
 import { getWorkSlugs } from "@/lib/work"
+import { getSiteUrl } from "@/lib/site-url"
 
-const base = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
+const base = getSiteUrl()
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const slugs = await getWorkSlugs()

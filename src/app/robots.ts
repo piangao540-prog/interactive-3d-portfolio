@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next"
+import { getSiteUrl } from "@/lib/site-url"
 
-const base = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
+const base = getSiteUrl()
 
 export default async function robots(): Promise<MetadataRoute.Robots>{
     return {
